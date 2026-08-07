@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دستیار راننده</title>
+<style>
+body{font-family:sans-serif;background:#eef1f5;margin:0;padding:15px}
+.box{max-width:450px;margin:auto}
+.card{background:white;padding:16px;margin-bottom:15px;border-radius:16px;box-shadow:0 2px 8px #0001}
+h2,h3{margin-top:0}
+input,button{width:100%;box-sizing:border-box;padding:13px;margin:6px 0;font-size:17px;border-radius:9px}
+input{border:1px solid #ccc}
+button{border:0;background:#087cff;color:white}
+.danger{background:#d93025}
+.trip{border:1px solid #ddd;border-radius:10px;padding:10px;margin-top:8px;line-height:1.9}
+.good{color:green;font-weight:bold}
+.medium{color:#c47b00;font-weight:bold}
+.bad{color:red;font-weight:bold}
+.progress{background:#ddd;height:20px;border-radius:10px;overflow:hidden;margin-top:10px}
+.progress-bar{height:100%;background:#087cff}
+.percent{text-align:center;margin-top:7px;font-weight:bold}
+</style>
+<link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#2196f3"></head>
+
+<body>
+<div class="box">
+
+<div class="card">
+<h2>دستیار راننده</h2>
+
+<input id="price" inputmode="numeric" placeholder="کرایه سفر">
+<input id="km" inputmode="decimal" placeholder="مسافت (کیلومتر)">
+<input id="time" inputmode="numeric" placeholder="زمان سفر (دقیقه)">
+<input id="dest" placeholder="مقصد">
+
+<button onclick="check()">بررسی سفر</button>
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h3>هدف درآمد امروز</h3>
+<input id="goal" inputmode="numeric" placeholder="مثلاً ۱۰۰۰۰۰۰ تومان">
+<button onclick="setGoal()">ثبت هدف</button>
+<div id="goalInfo"></div>
+</div>
+
+<div class="card">
+<h3>آمار امروز</h3><button onclick="newDay()">شروع روز جدید</button>
+<div id="todayStats"></div>
+</div>
+
+<div class="card">
+<h3>آمار دیروز</h3>
+<div id="yesterdayStats"></div>
+</div>
+
+<div class="card">
+<h3>آمار این هفته</h3>
+<div id="weekStats"></div>
+</div>
+
+<div class="card">
+<h3>تاریخچه سفرها</h3>
+<div id="history"></div>
+<button class="danger" onclick="clearHistory()">پاک کردن همه تاریخچه</button>
+</div>
+
+</div>
+
+<script>
+
+function num(v){
+return Number(
+v.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+ .replace(/٬/g,"")
+ .replace(/,/g,"")
+ .replace(/٫/g,".")
+);
+}
+
+let trips=JSON.parse(localStorage.getItem("driverTrips"))||[];
+let goal=Number(localStorage.getItem("driverGoal"))||1000000;
+
+function key(d){
+return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function dayStart(){let saved=localStorage.getItem("driverDayStart");let d=new Date();if(saved){let x=new Date(saved);if(x.toDateString()===d.toDateString())return x;}d.setHours(0,0,0,0);return d;} function isCurrentDay(t){return t.timestamp&&new Date(t.timestamp)>=dayStart();} function today(){
+return key(new Date());
+}
+
+function yesterday(){
+let d=new Date();
+d.setDate(d.getDate()-1);
+return key(d);
+}
+
+function save(){
+localStorage.setItem("driverTrips",JSON.stringify(trips));
+}
+
+function setGoal(){
+let v=num(document.getElementById("goal").value.trim());
+
+if(!Number.isFinite(v)||v<=0){
+alert("مبلغ هدف را درست وارد کنید");
+return;
+}
+
+goal=v;
+localStorage.setItem("driverGoal",goal);
+document.getElementById("goal").value="";
+showGoal();
+}
+
+function check(){
+
+let price=num(document.getElementById("price").value.trim());
+let km=num(document.getElementById("km").value.trim());
+let time=num(document.getElementById("time").value.trim());
+let dest=document.getElementById("dest").value.trim();
+
+if(!Number.isFinite(price)||!Number.isFinite(km)||!Number.isFinite(time)||price<=0||km<=0||time<=0){
+document.getElementById("result").innerHTML=
+"<div class='trip bad'>لطفاً اطلاعات سفر را درست وارد کنید.</div>";
+return;
+}
+
+let perKm=price/km;
+let hourly=price/time*60;
+let fuel=km*800;
+let profit=price-fuel;
+
+let score,status,cls;
+
+if(perKm>=15000&&hourly>=150000){
+score=10;
+status="سفر عالی است";
+cls="good";
+}else if(perKm>=9000){
+score=7;
+status="سفر متوسط است";
+cls="medium";
+}else{
+score=4;
+status="سفر ضعیف است";
+cls="bad";
+}
+
+let d=new Date();
+
+let trip={
+price:price,
+km:km,
+time:time,
+destination:dest||"ثبت نشده",
+perKm:perKm,
+hourly:hourly,
+fuel:fuel,
+profit:profit,
+score:score,
+status:status,
+timestamp:d.toISOString(),
+dateKey:key(d),
+date:d.toLocaleString("fa-IR")
+};
+
+trips.unshift(trip);
+save();
+
+document.getElementById("result").innerHTML=
+"<div class='trip'>"+
+"مقصد: "+trip.destination+"<br>"+
+"هر کیلومتر: "+Math.round(perKm).toLocaleString("fa-IR")+" تومان<br>"+
+"درآمد ساعتی: "+Math.round(hourly).toLocaleString("fa-IR")+" تومان<br>"+
+"هزینه خودرو: "+Math.round(fuel).toLocaleString("fa-IR")+" تومان<br>"+
+"سود تقریبی: "+Math.round(profit).toLocaleString("fa-IR")+" تومان<br>"+
+"امتیاز: "+score+" از ۱۰<br>"+
+"<span class='"+cls+"'>"+status+"</span>"+
+"</div>";
+
+document.getElementById("price").value="";
+document.getElementById("km").value="";
+document.getElementById("time").value="";
+document.getElementById("dest").value="";
+
+showAll();
+}
+
+function stats(list){
+
+let income=0;
+let profit=0;
+
+list.forEach(t=>{
+income+=t.price;
+profit+=t.profit;
+});
+
+return{
+count:list.length,
+income:income,
+profit:profit
+};
+}
+
+function statsText(s){
+
+return "تعداد سفر: "+s.count.toLocaleString("fa-IR")+
+"<br>کل کرایه: "+Math.round(s.income).toLocaleString("fa-IR")+" تومان"+
+"<br>کل سود: "+Math.round(s.profit).toLocaleString("fa-IR")+" تومان";
+}
+
+function showToday(){
+
+let list=trips.filter(t=>isCurrentDay(t));
+
+document.getElementById("todayStats").innerHTML=
+statsText(stats(list));
+}
+
+function showYesterday(){
+
+let list=trips.filter(t=>t.dateKey===yesterday());
+
+document.getElementById("yesterdayStats").innerHTML=
+statsText(stats(list));
+}
+
+function showWeek(){
+
+let d=new Date();
+let day=d.getDay();
+let diff=day===0?6:day-1;
+
+d.setDate(d.getDate()-diff);
+d.setHours(0,0,0,0);
+
+let list=trips.filter(t=>{
+return t.timestamp && new Date(t.timestamp)>=d;
+});
+
+document.getElementById("weekStats").innerHTML=
+statsText(stats(list));
+}
+
+function showGoal(){
+
+let list=trips.filter(t=>isCurrentDay(t));
+let income=stats(list).income;
+
+let remaining=Math.max(goal-income,0);
+let percent=Math.min(income/goal*100,100);
+
+let avg=list.length?income/list.length:0;
+let needed=avg?Math.ceil(remaining/avg):0;
+
+document.getElementById("goalInfo").innerHTML=
+"هدف: "+goal.toLocaleString("fa-IR")+" تومان<br>"+
+"درآمد امروز: "+Math.round(income).toLocaleString("fa-IR")+" تومان<br>"+
+"باقی‌مانده: "+Math.round(remaining).toLocaleString("fa-IR")+" تومان<br>"+
+"سفر تقریبی لازم: "+needed.toLocaleString("fa-IR")+" سفر"+
+"<div class='progress'><div class='progress-bar' style='width:"+percent+"%'></div></div>"+
+"<div class='percent'>"+percent.toFixed(0)+"٪ از هدف</div>";
+}
+
+function showHistory(){
+
+if(!trips.length){
+document.getElementById("history").innerHTML="هنوز سفری ثبت نشده است.";
+return;
+}
+
+let html="";
+
+trips.forEach((t,i)=>{
+
+html+=
+"<div class='trip'>"+
+"<b>سفر "+(i+1)+"</b><br>"+
+"مقصد: "+t.destination+"<br>"+
+"کرایه: "+t.price.toLocaleString("fa-IR")+" تومان<br>"+
+"مسافت: "+t.km+" کیلومتر<br>"+
+"زمان: "+t.time+" دقیقه<br>"+
+"سود: "+Math.round(t.profit).toLocaleString("fa-IR")+" تومان<br>"+
+"امتیاز: "+t.score+" از ۱۰<br>"+
+"زمان ثبت: "+t.date+
+"</div>";
+
+});
+
+document.getElementById("history").innerHTML=html;
+}
+
+function clearHistory(){
+
+if(confirm("تمام تاریخچه سفرها پاک شود؟")){
+
+trips=[];
+save();
+showAll();
+
+}
+}
+
+function newDay(){localStorage.setItem("driverDayStart",new Date().toISOString());location.reload();} function showAll(){
+
+showToday();
+showYesterday();
+showWeek();
+showGoal();
+showHistory();
+
+}
+
+showAll();
+
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js")}</script></body>
+</html>
