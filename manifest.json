@@ -1,10 +1,12 @@
 {
   "name": "دستیار راننده",
-  "short_name": "دستیار راننده",
+  "short_name": "دستیار",
+  "description": "برنامه مدیریت و ثبت اطلاعات روزانه راننده",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2196f3",
   "dir": "rtl",
-  "lang": "fa"
+  "lang": "fa",
+  "icons": []
 }
