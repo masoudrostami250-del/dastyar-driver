@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.endurance.space'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.endurance.space'
+        minSdk 23
+        targetSdk 28
+        versionCode 17
+        versionName '1.7-alpha'
+    }
+}
