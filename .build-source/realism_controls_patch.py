@@ -148,3 +148,10 @@ m=m.replace('  Button retro=button("رانشگر معکوس / ترمز");',
   Button retro=button("رانشگر معکوس / ترمز");""")
 m=m.replace('استقامت | انتخاب وسیله، حرکت مستقل فرودگرها و رانشگر معکوس','استقامت | پرواز با اینرسی، کنترل رانشگر اصلی و معکوس')
 p.write_text(m)
+
+# Retire the obsolete cockpit toggle and remove the old one-tap thruster inserted by the previous patch.
+s=s.replace("cockpitMode=false;","")
+s=s.replace("    public synchronized void toggleCockpit(){landing=false;cockpitMode=!cockpitMode; yaw=0f; pitch=5; distance=cockpitMode?4.6f:17f; moveX=moveY=moveZ=0;}","")
+m=root/"MainActivity.java"; mtxt=m.read_text()
+mtxt=mtxt.replace('  Button thrust=button("رانشگر اصلی / حرکت رو به جلو");thrust.setOnClickListener(v->{space.forwardThrust();status.setText("رانشگر اصلی وسیلهٔ انتخاب‌شده فعال شد");});craftRow.addView(thrust,new LinearLayout.LayoutParams(0,-2,1));','')
+m.write_text(mtxt)
