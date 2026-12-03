@@ -5,7 +5,6 @@ s=s.replace("private int program, position, colorHandle, matrixHandle;","private
 nl=chr(10)
 s=s.replace("private float launchProgress=0;","private float launchProgress=0;"+nl+"    private int pendingDestination=-1;"+nl+"    private boolean traveling=false;"+nl+"    private float travelTimer=0f;"+nl+"    private float forwardThrust=0f;"+nl+"    private float shipVX=0f, shipVY=0f, shipVZ=0f;")
 s=s.replace("public synchronized void setDestination(int d){destination=d;landing=false;launching=false;moveX=moveY=moveZ=0;distance=(d==19?30:d==20?10:12);}","public synchronized void setDestination(int d){if(d==destination&&!traveling)return;pendingDestination=d;travelTimer=0f;traveling=true;landing=false;launching=false;moveX=moveY=moveZ=0;distance=(d==19?30:d==20?10:12);}")
-s=s.replace("private float launchProgress=0;","private float launchProgress=0;\n    private float forwardThrust=0f;\n    private float shipVX=0f, shipVY=0f, shipVZ=0f;")
 s=s.replace("public synchronized void zoom(float z){distance=Math.max(3f,Math.min(65f,distance+z));}","""public synchronized void zoom(float z){distance=Math.max(3f,Math.min(65f,distance+z));}
     public synchronized void forwardThrust(){
         if(controlledCraft==0){forwardThrust=1.8f;double a=Math.toRadians(yaw);shipVX+=(float)Math.sin(a)*1.25f;shipVZ-=(float)Math.cos(a)*1.25f;}
@@ -52,7 +51,6 @@ s=s.replace("        else if(destination==-1){drawLaunchSite(t);}","""        el
         else if(destination==-1){drawLaunchSite(t);}""")
 
 
-s=s.replace("private float launchProgress=0;","private float launchProgress=0;\\n    private int pendingDestination=-1;\\n    private boolean traveling=false;\\n    private float travelTimer=0f;\\n    private float forwardThrust=0f;\\n    private float shipVX=0f, shipVY=0f, shipVZ=0f;")
 s=s.replace("public synchronized void setDestination(int d){destination=d;landing=false;launching=false;moveX=moveY=moveZ=0;distance=(d==19?30:d==20?10:12);}","public synchronized void setDestination(int d){if(d==destination&&!traveling)return;pendingDestination=d;travelTimer=0f;traveling=true;landing=false;launching=false;moveX=moveY=moveZ=0;distance=(d==19?30:d==20?10:12);}")
 
 p.write_text(s)
