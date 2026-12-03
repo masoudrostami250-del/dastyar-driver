@@ -58,13 +58,13 @@ s=s.replace("Matrix.setIdentityM(model,0);Matrix.translateM(model,0,x+ox,y,z+1.0
 # The camera is now always close to the ship, regardless of its accumulated world coordinates.
 s=re.sub(r"synchronized\(this\)\{if\(landing\).*?Matrix\.setLookAtM\(view,0,cx,cy,cz, cameraX,cameraY,cameraZ,0,1,0\);\}\}",
 """synchronized(this){
-            if(landing){Matrix.setLookAtM(view,0,0,5.2f,15f,0,3.0f,0,0,1,0);}
+            if(landing){Matrix.setLookAtM(view,0,moveX,moveY+5.2f,moveZ+15f,moveX,moveY+3.0f,moveZ,0,1,0);}
             else{
                 double y=Math.toRadians(yaw),p=Math.toRadians(pitch);
                 float cx=(float)(Math.sin(y)*Math.cos(p)*distance);
                 float cy=(float)(Math.sin(p)*distance);
                 float cz=(float)(Math.cos(y)*Math.cos(p)*distance);
-                Matrix.setLookAtM(view,0,cx,cy,cz,0,0,0,0,1,0);
+                Matrix.setLookAtM(view,0,cx,cy,cz,moveX,moveY,moveZ,0,1,0);
             }
         }}""",s)
 # Alternative match for the exact camera block used by the current realism patch.
@@ -192,8 +192,7 @@ if 'Button zoomIn=button("+")' not in m:
 ''')
 p.write_text(m)
 
-# Trigger the corrected build.
- to renderer and expose held thrust/warp controls.
+# Pass application context to renderer and expose held thrust/warp controls.
 p=root/"SpaceView.java"; v=p.read_text()
 v=v.replace("renderer=new SpaceRenderer();","renderer=new SpaceRenderer(c);")
 v=v.replace("public void setForwardThrust(boolean active){renderer.setForwardThrust(active);}",
