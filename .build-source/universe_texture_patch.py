@@ -178,3 +178,5 @@ m=m.replace(marker,marker+'''  LinearLayout warpRow=new LinearLayout(this);warpR
 p.write_text(m)
 
 # Include attribution for the downloaded CC BY 4.0 planet maps.
+
+# build trigger
