@@ -142,7 +142,58 @@ s=s.replace("moveZ=clamp(moveZ+shipVZ*dt,-250,250);","moveZ+=shipVZ*dt;")
 
 p.write_text(s)
 
-# Pass application context to renderer and expose held thrust/warp controls.
+# Correct the follow camera: the previous build left the camera at world origin,
+# so Endurance moved out of frame instead of remaining visible during flight.
+s=p.read_text()
+old="""synchronized(this){
+            if(landing){Matrix.setLookAtM(view,0,0,5.2f,15f,0,3.0f,0,0,1,0);}
+            else{double y=Math.toRadians(yaw),p=Math.toRadians(pitch);
+                float cx=(float)(Math.sin(y)*Math.cos(p)*distance),cy=(float)(Math.sin(p)*distance),cz=(float)(Math.cos(y)*Math.cos(p)*distance);
+                Matrix.setLookAtM(view,0,cx,cy,cz,0,0,0,0,1,0);}
+        }"""
+new="""synchronized(this){
+            if(landing){Matrix.setLookAtM(view,0,moveX,moveY+5.2f,moveZ+15f,moveX,moveY+3.0f,moveZ,0,1,0);}
+            else{double y=Math.toRadians(yaw),p=Math.toRadians(pitch);
+                float cx=moveX+(float)(Math.sin(y)*Math.cos(p)*distance);
+                float cy=moveY+(float)(Math.sin(p)*distance);
+                float cz=moveZ+(float)(Math.cos(y)*Math.cos(p)*distance);
+                Matrix.setLookAtM(view,0,cx,cy,cz,moveX,moveY,moveZ,0,1,0);}
+        }"""
+if old not in s: print("camera block exact match not found")
+else: s=s.replace(old,new)
+# Small camera zoom API; positive delta zooms out, negative zooms in.
+if "setCameraZoom(float delta)" not in s:
+    s=s.replace("    public synchronized void setWarpDrive(boolean active){warpHeld=active;}",
+"""    public synchronized void setWarpDrive(boolean active){warpHeld=active;}
+    public synchronized void setCameraZoom(float delta){distance=clamp(distance+delta,3.0f,35.0f);}""")
+p.write_text(s)
+
+# Expose zoom through SpaceView.
+p=root/"SpaceView.java"; v=p.read_text()
+if "setCameraZoom(float delta)" not in v:
+    v=v.replace("public void setWarpDrive(boolean active){renderer.setWarpDrive(active);}",
+                "public void setWarpDrive(boolean active){renderer.setWarpDrive(active);}\n    public void setCameraZoom(float delta){renderer.setCameraZoom(delta);}")
+p.write_text(v)
+
+# Compact + / - zoom buttons.
+p=root/"MainActivity.java"; m=p.read_text()
+marker='  warpRow.addView(warp,new LinearLayout.LayoutParams(-1,-2));root.addView(warpRow);'
+if 'Button zoomIn=button("+")' not in m:
+    m=m.replace(marker,marker+'''
+  LinearLayout zoomRow=new LinearLayout(this);zoomRow.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+  Button zoomOut=button("−");Button zoomIn=button("+");
+  zoomOut.setTextSize(15);zoomIn.setTextSize(15);
+  zoomOut.setMinWidth(42);zoomIn.setMinWidth(42);
+  zoomOut.setOnClickListener(v->{space.setCameraZoom(1.0f);});
+  zoomIn.setOnClickListener(v->{space.setCameraZoom(-1.0f);});
+  zoomRow.addView(zoomOut,new LinearLayout.LayoutParams(42,38));
+  zoomRow.addView(zoomIn,new LinearLayout.LayoutParams(42,38));
+  root.addView(zoomRow);
+''')
+p.write_text(m)
+
+# Trigger the corrected build.
+ to renderer and expose held thrust/warp controls.
 p=root/"SpaceView.java"; v=p.read_text()
 v=v.replace("renderer=new SpaceRenderer();","renderer=new SpaceRenderer(c);")
 v=v.replace("public void setForwardThrust(boolean active){renderer.setForwardThrust(active);}",
