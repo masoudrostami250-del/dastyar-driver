@@ -180,3 +180,5 @@ p.write_text(m)
 # Include attribution for the downloaded CC BY 4.0 planet maps.
 
 # build trigger
+
+# rerun after moving attribution file
