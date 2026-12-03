@@ -7,6 +7,7 @@ on:
       - '.build-source/cinematic_patch.py'
       - '.build-source/realism_controls_patch.py'
       - '.build-source/universe_texture_patch.py'
+      - '.build-source/ui_realism_patch.py'
       - '.github/workflows/build-custom-music.yml'
   workflow_dispatch:
 jobs:
@@ -64,13 +65,17 @@ jobs:
           curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/saturn-2k.jpg -o "$RES/planet_saturn.jpg"
           curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/uranus-2k.jpg -o "$RES/planet_uranus.jpg"
           curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/neptune-2k.jpg -o "$RES/planet_neptune.jpg"
+          curl -L --fail --retry 3 https://extension.solarsystemscope.com/textures/download/2k_stars_milky_way.jpg -o "$RES/space_stars.jpg"
+          curl -L --fail --retry 3 https://extension.solarsystemscope.com/textures/download/2k_sun.jpg -o "$RES/planet_sun.jpg"
           mkdir -p /tmp/source/EstegamatSpace-v28/app/src/main/assets
-          printf '%s\n' 'Planet maps: Solar System Scope, CC BY 4.0; distributed via sudoaanish/COSMOS assets/textures. See https://www.solarsystemscope.com/textures/ and https://creativecommons.org/licenses/by/4.0/.' > /tmp/source/EstegamatSpace-v28/app/src/main/assets/PLANET_TEXTURE_ATTRIBUTION.txt
+          printf '%s\n' 'Planet, Sun and starfield maps: Solar System Scope (solarsystemscope.com), CC BY 4.0. Based on NASA elevation and imagery data; see https://www.solarsystemscope.com/textures/ and https://creativecommons.org/licenses/by/4.0/.' > /tmp/source/EstegamatSpace-v28/app/src/main/assets/PLANET_TEXTURE_ATTRIBUTION.txt
           file "$RES"/*.jpg
       - name: Apply realistic model and flight-control fixes
         run: python3 .build-source/realism_controls_patch.py
       - name: Apply unlimited universe and planet textures
         run: python3 .build-source/universe_texture_patch.py
+      - name: Apply compact controls, corrected camera and detailed Endurance
+        run: python3 .build-source/ui_realism_patch.py
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
