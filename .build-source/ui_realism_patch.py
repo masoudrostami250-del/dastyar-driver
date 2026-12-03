@@ -274,11 +274,12 @@ public class MainActivity extends Activity {
         root.addView(scroll,new LinearLayout.LayoutParams(-1,dp(height)));
         return scroll;
     }
-    private void setTouchAction(Button b,java.util.function.Consumer<Boolean> action){
+    private interface TouchAction { void onAction(boolean active); }
+    private void setTouchAction(Button b,TouchAction action){
         b.setOnTouchListener((v,e)->{
-            if(e.getAction()==MotionEvent.ACTION_DOWN){action.accept(true);return true;}
+            if(e.getAction()==MotionEvent.ACTION_DOWN){action.onAction(true);return true;}
             if(e.getAction()==MotionEvent.ACTION_UP || e.getAction()==MotionEvent.ACTION_CANCEL){
-                action.accept(false);return true;
+                action.onAction(false);return true;
             }
             return true;
         });
