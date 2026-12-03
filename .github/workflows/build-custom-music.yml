@@ -64,7 +64,8 @@ jobs:
           curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/saturn-2k.jpg -o "$RES/planet_saturn.jpg"
           curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/uranus-2k.jpg -o "$RES/planet_uranus.jpg"
           curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/neptune-2k.jpg -o "$RES/planet_neptune.jpg"
-          printf '%s\n' 'Planet maps: Solar System Scope, CC BY 4.0; distributed via sudoaanish/COSMOS assets/textures. See https://www.solarsystemscope.com/textures/ and https://creativecommons.org/licenses/by/4.0/.' > "$RES/PLANET_TEXTURE_ATTRIBUTION.txt"
+          mkdir -p /tmp/source/EstegamatSpace-v28/app/src/main/assets
+          printf '%s\n' 'Planet maps: Solar System Scope, CC BY 4.0; distributed via sudoaanish/COSMOS assets/textures. See https://www.solarsystemscope.com/textures/ and https://creativecommons.org/licenses/by/4.0/.' > /tmp/source/EstegamatSpace-v28/app/src/main/assets/PLANET_TEXTURE_ATTRIBUTION.txt
           file "$RES"/*.jpg
       - name: Apply realistic model and flight-control fixes
         run: python3 .build-source/realism_controls_patch.py
