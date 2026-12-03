@@ -532,3 +532,5 @@ if "public void setMoveThrust(float x,float y,float z,boolean active)" not in v:
     v = v.replace("public void setForwardThrust(boolean active){renderer.setForwardThrust(active);}",
                   "public void setForwardThrust(boolean active){renderer.setForwardThrust(active);}\n    public void setMoveThrust(float x,float y,float z,boolean active){renderer.setMoveThrust(x,y,z,active);}")
 p.write_text(v)
+
+# build trigger: compact controls, corrected camera, textured space skybox
