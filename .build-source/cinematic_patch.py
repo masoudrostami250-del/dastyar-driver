@@ -71,3 +71,5 @@ p.write_text(s)
 p=root/"SpaceView.java";v=p.read_text()
 if "getNearestPlanetName" not in v:v=v.replace("    public void setDestination(int d){renderer.setDestination(d);}","    public String getNearestPlanetName(){return renderer.getNearestPlanetName();}\n    public void setDestination(int d){renderer.setDestination(d);}")
 p.write_text(v)
+
+# v29 cinematic patch trigger
