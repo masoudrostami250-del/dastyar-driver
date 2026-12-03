@@ -1,4 +1,5 @@
 from pathlib import Path
+# Cinematic camera, ship travel, Ranger separation and decompression effects patch
 root=Path("/tmp/source/EstegamatSpace-v28/app/src/main/java/com/endurance/space")
 p=root/"SpaceRenderer.java"; s=p.read_text()
 s=s.replace("    private float launchProgress=0;\n","    private float launchProgress=0;\n    private boolean traveling=false, separatingScouts=false;\n    private float travelProgress=0f, separationProgress=0f;\n")
@@ -10,7 +11,8 @@ s=s.replace("    public synchronized void setDestination(int d){destination=d;la
         if(d!=destination){destination=d;traveling=(d!=-1);travelProgress=0f;}
         landing=false;launching=false;moveX=moveY=moveZ=0;distance=(d==19?30:d==20?10:12);
     }
-    public synchronized void launch(){landing=false;traveling=false;destination=-1;launching=true;launchProgress=0;distance=17;yaw=0;pitch=7;}""")
+    public synchronized void launch(){landing=false;traveling=false;destination=-1;launching=true;launchProgress=0;distance=17;yaw=0;pitch=7;}
+""")
 helper="""    private float pTravel(float p){return p*(2f-p);}
     private void drawExplosionAt(float x,float y,float z,float t){
         if(explosionFlash<=0f)return;
@@ -71,5 +73,3 @@ p.write_text(s)
 p=root/"SpaceView.java";v=p.read_text()
 if "getNearestPlanetName" not in v:v=v.replace("    public void setDestination(int d){renderer.setDestination(d);}","    public String getNearestPlanetName(){return renderer.getNearestPlanetName();}\n    public void setDestination(int d){renderer.setDestination(d);}")
 p.write_text(v)
-
-# v29 cinematic patch trigger
