@@ -37,6 +37,14 @@ jobs:
                         '    public String getNearestPlanetName(){return renderer.getNearestPlanetName();}\n    public void setDestination(int d){renderer.setDestination(d);}')
           p.write_text(s)
           PY
+      - name: Package source for visual-control revision
+        run: cd /tmp/source && zip -qr /tmp/Estegamat-source-inspection.zip EstegamatSpace-v28
+      - name: Upload source inspection archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Estegamat-source-inspection
+          path: /tmp/Estegamat-source-inspection.zip
+          if-no-files-found: error
       - name: Apply cinematic animation fixes
         run: python3 .build-source/cinematic_patch.py
       - name: Set up Java
