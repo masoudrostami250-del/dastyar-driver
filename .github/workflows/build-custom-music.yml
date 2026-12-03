@@ -6,6 +6,7 @@ on:
     paths:
       - '.build-source/cinematic_patch.py'
       - '.build-source/realism_controls_patch.py'
+      - '.build-source/universe_texture_patch.py'
       - '.github/workflows/build-custom-music.yml'
   workflow_dispatch:
 jobs:
@@ -48,8 +49,27 @@ jobs:
           if-no-files-found: error
       - name: Apply cinematic animation fixes
         run: python3 .build-source/cinematic_patch.py
+      - name: Download realistic planetary maps (CC BY 4.0)
+        shell: bash
+        run: |
+          set -e
+          RES=/tmp/source/EstegamatSpace-v28/app/src/main/res/drawable-nodpi
+          mkdir -p "$RES"
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/mercury-2k.jpg -o "$RES/planet_mercury.jpg"
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/venus-2k.jpg -o "$RES/planet_venus.jpg"
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/earth-2k.jpg -o "$RES/planet_earth.jpg"
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/moon-lroc-2k.jpg -o "$RES/planet_moon.jpg"
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/mars-2k.jpg -o "$RES/planet_mars.jpg"
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/jupiter-2k.jpg -o "$RES/planet_jupiter.jpg"
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/saturn-2k.jpg -o "$RES/planet_saturn.jpg"
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/uranus-2k.jpg -o "$RES/planet_uranus.jpg"
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/sudoaanish/COSMOS/master/assets/textures/neptune-2k.jpg -o "$RES/planet_neptune.jpg"
+          printf '%s\n' 'Planet maps: Solar System Scope, CC BY 4.0; distributed via sudoaanish/COSMOS assets/textures. See https://www.solarsystemscope.com/textures/ and https://creativecommons.org/licenses/by/4.0/.' > "$RES/PLANET_TEXTURE_ATTRIBUTION.txt"
+          file "$RES"/*.jpg
       - name: Apply realistic model and flight-control fixes
         run: python3 .build-source/realism_controls_patch.py
+      - name: Apply unlimited universe and planet textures
+        run: python3 .build-source/universe_texture_patch.py
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
