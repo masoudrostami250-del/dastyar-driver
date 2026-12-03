@@ -156,4 +156,4 @@ m=root/"MainActivity.java"; mtxt=m.read_text()
 mtxt=mtxt.replace('  Button thrust=button("رانشگر اصلی / حرکت رو به جلو");thrust.setOnClickListener(v->{space.forwardThrust();status.setText("رانشگر اصلی وسیلهٔ انتخاب‌شده فعال شد");});craftRow.addView(thrust,new LinearLayout.LayoutParams(0,-2,1));','')
 m.write_text(mtxt)
 
-p.write_text(s)
+p=root/"SpaceRenderer.java"; p.write_text(s)
