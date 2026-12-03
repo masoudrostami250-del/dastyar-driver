@@ -20,6 +20,23 @@ jobs:
           base64 -d /tmp/source.b64 > /tmp/source.zip
           unzip -t /tmp/source.zip
           unzip -q /tmp/source.zip -d /tmp/source
+      - name: Fix existing Java compile errors
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('/tmp/source/EstegamatSpace-v28/app/src/main/java/com/endurance/space')
+          p = root / 'SpaceRenderer.java'
+          s = p.read_text()
+          s = s.replace('float d=(float)Math.sqrt(dx*dx+dz*dz);\n            if(d>0.0001f && d<nearestPlanetDistance){\n                nearestPlanetDistance=d;',
+                        'float distance=(float)Math.sqrt(dx*dx+dz*dz);\n            if(distance>0.0001f && distance<nearestPlanetDistance){\n                nearestPlanetDistance=distance;')
+          p.write_text(s)
+          p = root / 'SpaceView.java'
+          s = p.read_text()
+          s = s.replace('    public void setDestination(int d){renderer.setDestination(d);}',
+                        '    public String getNearestPlanetName(){return renderer.getNearestPlanetName();}\n    public void setDestination(int d){renderer.setDestination(d);}')
+          p.write_text(s)
+          PY
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
