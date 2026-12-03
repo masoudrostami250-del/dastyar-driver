@@ -5,7 +5,7 @@ s=p.read_text()
 # Close, stable follow camera and inertial flight model.
 s=s.replace("private float yaw=0, pitch=8, distance=17, moveX=0, moveY=0, moveZ=0;",
 """private float yaw=0, pitch=8, distance=8.5f, moveX=0, moveY=0, moveZ=0;
-    private float shipVX=0f, shipVY=0f, shipVZ=0f;
+
     private float cameraX=0f, cameraY=0f, cameraZ=0f;
     private boolean forwardHeld=false;
     private float forwardFlame=0f;""")
