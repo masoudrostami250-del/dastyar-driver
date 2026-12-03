@@ -48,6 +48,10 @@ s=s.replace("        if(launching){launchProgress+=dt*.22f;if(launchProgress>1.2
 s=s.replace("        else if(destination==-1){drawLaunchSite(t);}","""        else if(traveling){GLES20.glUniformMatrix4fv(matrixHandle,1,false,vp,0);GLES20.glUniform4f(colorHandle,.82f,.90f,1f,1f);GLES20.glEnableVertexAttribArray(position);GLES20.glVertexAttribPointer(position,3,GLES20.GL_FLOAT,false,0,starBuffer);GLES20.glDrawArrays(GLES20.GL_POINTS,0,800);GLES20.glDisableVertexAttribArray(position);float q=Math.min(1f,travelTimer/4.5f),x=-5.5f+11f*q,z=3.5f-7f*q,pulse=.8f+(float)Math.abs(Math.sin(t*22f))*.35f;drawEnduranceAt(x,0,z,.82f,t*16f,t);draw(flame,x,0,z+1.15f,.34f*pulse,.34f*pulse,2.1f*pulse,1f,.43f,.08f,180);draw(flame,x,0,z+1.12f,.17f,.17f,1.35f,1f,.88f,.58f,180);if(scoutsSeparated){drawScoutAt(x+scoutX[0],scoutY[0],z+scoutZ[0],.42f,t*22f,t,0);drawScoutAt(x+scoutX[1],scoutY[1],z+scoutZ[1],.42f,-t*22f,t,1);}else{drawScoutAt(x,1.15f,z-1.15f,.42f,0,t,0);drawScoutAt(x,-1.15f,z-1.15f,.42f,0,t,1);}}
         else if(destination==-1){drawLaunchSite(t);}""")
 
+
+s=s.replace("private float launchProgress=0;","private float launchProgress=0;\\n    private int pendingDestination=-1;\\n    private boolean traveling=false;\\n    private float travelTimer=0f;\\n    private float forwardThrust=0f;\\n    private float shipVX=0f, shipVY=0f, shipVZ=0f;")
+s=s.replace("public synchronized void setDestination(int d){destination=d;landing=false;launching=false;moveX=moveY=moveZ=0;distance=(d==19?30:d==20?10:12);}","public synchronized void setDestination(int d){if(d==destination&&!traveling)return;pendingDestination=d;travelTimer=0f;traveling=true;landing=false;launching=false;moveX=moveY=moveZ=0;distance=(d==19?30:d==20?10:12);}")
+
 p.write_text(s)
 p=root/"SpaceView.java";v=p.read_text();v=v.replace("    public void reverseThrust(){renderer.reverseThrust();}","    public void reverseThrust(){renderer.reverseThrust();}\n    public void forwardThrust(){renderer.forwardThrust();}");p.write_text(v)
 p=root/"MainActivity.java";m=p.read_text()
