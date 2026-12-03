@@ -1,5 +1,11 @@
 name: Build custom music v28
 on:
+  push:
+    branches:
+      - custom-music-v28
+    paths:
+      - '.build-source/cinematic_patch.py'
+      - '.github/workflows/build-custom-music.yml'
   workflow_dispatch:
 jobs:
   build:
@@ -31,6 +37,8 @@ jobs:
                         '    public String getNearestPlanetName(){return renderer.getNearestPlanetName();}\n    public void setDestination(int d){renderer.setDestination(d);}')
           p.write_text(s)
           PY
+      - name: Apply cinematic animation fixes
+        run: python3 .build-source/cinematic_patch.py
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
