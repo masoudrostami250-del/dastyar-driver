@@ -1,11 +1,5 @@
 name: Build custom music v28
 on:
-  push:
-    branches:
-      - custom-music-v28
-    paths:
-      - '.build-source/**'
-      - '.github/workflows/build-custom-music.yml'
   workflow_dispatch:
 jobs:
   build:
